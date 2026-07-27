@@ -8,14 +8,11 @@ on:
       - '.rumahotp-patch/**'
       - '.github/scripts/modify_database.py'
       - '.github/workflows/build-rumahotp-zip.yml'
-  pull_request:
-    branches:
-      - main
-    paths:
-      - '.rumahotp-patch/**'
-      - '.github/scripts/modify_database.py'
-      - '.github/workflows/build-rumahotp-zip.yml'
   workflow_dispatch:
+
+concurrency:
+  group: rumahotp-zip-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: write
@@ -56,4 +53,5 @@ jobs:
             exit 0
           fi
           git commit -m 'Build RumahOTP integration archive'
-          git push
+          git pull --rebase origin agent/rumahotp-integration-only
+          git push origin HEAD:agent/rumahotp-integration-only

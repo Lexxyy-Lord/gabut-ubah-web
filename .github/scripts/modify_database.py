@@ -60,11 +60,15 @@ new_orders = """CREATE TABLE `orders_turbootp` (
   `created_at` timestamp NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_general_ci;"""
 
-if old_services not in content or old_orders not in content:
-    raise SystemExit("Struktur database.sql tidak sesuai project asli.")
+if old_services in content:
+    content = content.replace(old_services, new_services)
+elif new_services not in content:
+    raise SystemExit("Struktur services_turbootp tidak dikenali.")
 
-content = content.replace(old_services, new_services)
-content = content.replace(old_orders, new_orders)
+if old_orders in content:
+    content = content.replace(old_orders, new_orders)
+elif new_orders not in content:
+    raise SystemExit("Struktur orders_turbootp tidak dikenali.")
 
 for table in ("riwayat_saldo", "user"):
     marker = f"CREATE TABLE `{table}`"
@@ -73,6 +77,7 @@ for table in ("riwayat_saldo", "user"):
     if start < 0 or end < 0:
         raise SystemExit(f"Tabel {table} tidak ditemukan.")
     block = content[start : end + 1]
-    content = content[:start] + block.replace("ENGINE=MyISAM", "ENGINE=InnoDB") + content[end + 1 :]
+    if "ENGINE=MyISAM" in block:
+        content = content[:start] + block.replace("ENGINE=MyISAM", "ENGINE=InnoDB") + content[end + 1 :]
 
 path.write_text(content, encoding="utf-8")

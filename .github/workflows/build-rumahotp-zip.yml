@@ -1,0 +1,57 @@
+name: Build RumahOTP ZIP
+
+on:
+  push:
+    branches:
+      - agent/rumahotp-integration-only
+    paths:
+      - '.rumahotp-patch/**'
+      - '.github/scripts/modify_database.py'
+      - '.github/workflows/build-rumahotp-zip.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: rumahotp-zip-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout branch
+        uses: actions/checkout@v4
+        with:
+          ref: agent/rumahotp-integration-only
+
+      - name: Update database dump
+        run: python .github/scripts/modify_database.py
+
+      - name: Rebuild project archive
+        run: |
+          rm -rf .build-webotp
+          mkdir .build-webotp
+          unzip -q webotp.zip -d .build-webotp
+          cp -a .rumahotp-patch/app .build-webotp/
+          cp .rumahotp-patch/RUMAHOTP-INTEGRATION.md .build-webotp/
+          cp .rumahotp-patch/rumahotp_migration.sql .build-webotp/
+          rm -f webotp.zip
+          (cd .build-webotp && zip -q -r ../webotp.zip .)
+          unzip -tq webotp.zip
+          rm -rf .build-webotp
+
+      - name: Commit generated files
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add webotp.zip database.sql
+          if git diff --cached --quiet; then
+            echo 'Generated files are already current.'
+            exit 0
+          fi
+          git commit -m 'Build RumahOTP integration archive'
+          git pull --rebase origin agent/rumahotp-integration-only
+          git push origin HEAD:agent/rumahotp-integration-only

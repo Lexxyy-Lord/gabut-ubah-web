@@ -426,18 +426,20 @@ INSERT INTO `deposits` (`id`, `user_id`, `username`, `no_inv`, `method`, `paymen
 
 CREATE TABLE `orders_turbootp` (
   `id` int(11) NOT NULL,
-  `order_id` int(11) DEFAULT NULL,
+  `order_id` varchar(100) DEFAULT NULL,
   `user_id` int(11) NOT NULL,
   `service_name` varchar(255) DEFAULT NULL,
+  `operator_name` varchar(100) DEFAULT NULL,
+  `country` varchar(100) DEFAULT NULL,
   `number` varchar(20) DEFAULT NULL,
   `price` bigint(20) DEFAULT NULL,
   `profit` bigint(20) DEFAULT NULL,
   `status` varchar(50) DEFAULT NULL,
-  `sms` varchar(100) DEFAULT NULL,
+  `sms` text DEFAULT NULL,
   `status_sms` int(11) NOT NULL,
   `last_sms` datetime NOT NULL,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp()
-) ENGINE=MyISAM DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_general_ci;
 
 --
 -- Dumping data for table `orders_turbootp`
@@ -465,7 +467,7 @@ CREATE TABLE `riwayat_saldo` (
   `saldo_awal` bigint(20) NOT NULL,
   `saldo_akhir` bigint(20) NOT NULL,
   `tipe` varchar(250) DEFAULT NULL
-) ENGINE=MyISAM DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_general_ci;
 
 --
 -- Dumping data for table `riwayat_saldo`
@@ -535,8 +537,13 @@ CREATE TABLE `services_turbootp` (
   `price_provider` bigint(20) DEFAULT NULL,
   `price` bigint(20) DEFAULT NULL,
   `profit` bigint(20) DEFAULT NULL,
+  `stock` int(11) NOT NULL DEFAULT 0,
+  `number_id` varchar(100) DEFAULT NULL,
+  `provider_id` varchar(100) DEFAULT NULL,
+  `operator_id` varchar(100) DEFAULT NULL,
+  `country_name` varchar(100) DEFAULT NULL,
   `service_update` date DEFAULT NULL
-) ENGINE=MyISAM DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_general_ci;
 
 --
 -- Dumping data for table `services_turbootp`
@@ -1313,7 +1320,7 @@ CREATE TABLE `user` (
   `role` enum('1','2') NOT NULL,
   `date_create` timestamp NOT NULL DEFAULT current_timestamp(),
   `last_reset_time` timestamp NULL DEFAULT NULL
-) ENGINE=MyISAM DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_general_ci;
 
 --
 -- Dumping data for table `user`

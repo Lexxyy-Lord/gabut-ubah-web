@@ -8,6 +8,13 @@ on:
       - '.rumahotp-patch/**'
       - '.github/scripts/modify_database.py'
       - '.github/workflows/build-rumahotp-zip.yml'
+  pull_request:
+    branches:
+      - main
+    paths:
+      - '.rumahotp-patch/**'
+      - '.github/scripts/modify_database.py'
+      - '.github/workflows/build-rumahotp-zip.yml'
   workflow_dispatch:
 
 permissions:
